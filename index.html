@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Você ❤️</title>
+  <link rel="stylesheet" href="styles.css?v=13" />
+  <!-- Google Fonts: display elegante + serifado emocional -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap"
+    rel="stylesheet" />
+  <style>
+    @media (max-width: 768px) {
+      .pg-card {
+        flex-direction: column !important;
+        width: min(345px, 94vw) !important;
+        padding: 20px 16px !important;
+        gap: 12px !important;
+        border-radius: 24px !important;
+      }
+
+      .pg-keypad-side {
+        max-width: 100% !important;
+      }
+
+      .pg-icon-wrap {
+        width: 50px !important;
+        height: 50px !important;
+        margin: 0 auto 8px !important;
+      }
+
+      .pg-icon {
+        font-size: 1.8rem !important;
+      }
+
+      .pg-ring-2 {
+        inset: -6px !important;
+      }
+
+      .pg-title {
+        font-size: 1.25rem !important;
+        margin-bottom: 4px !important;
+      }
+
+      .pg-subtitle {
+        font-size: 0.75rem !important;
+        margin-bottom: 8px !important;
+        line-height: 1.25 !important;
+      }
+
+      .pg-pin-wrap {
+        gap: 6px !important;
+        margin-bottom: 4px !important;
+      }
+
+      .pg-pin-dot {
+        width: 10px !important;
+        height: 10px !important;
+      }
+
+      .pg-message {
+        font-size: 0.75rem !important;
+        margin-top: 2px !important;
+        min-height: 16px !important;
+      }
+
+      .pg-attempts {
+        font-size: 0.5rem !important;
+        margin-top: 2px !important;
+      }
+
+      .pg-keypad {
+        gap: 8px !important;
+        margin-bottom: 8px !important;
+      }
+
+      .pg-key {
+        min-height: 46px !important;
+        font-size: 0.95rem !important;
+      }
+
+      .pg-key-clear,
+      .pg-key-enter {
+        font-size: 0.95rem !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════
+     TELA DE SENHA — PROTEÇÃO DE ACESSO
+═══════════════════════════════════════ -->
+  <div id="password-gate">
+    <!-- Partículas de fundo da tela de senha -->
+    <div class="pg-particles" id="pg-particles"></div>
+
+    <!-- Card central -->
+    <div class="pg-card">
+
+      <!-- Coluna da Esquerda (Informações e PIN) -->
+      <div class="pg-info-side">
+        <!-- Ícone animado -->
+        <div class="pg-icon-wrap">
+          <div class="pg-icon-ring"></div>
+          <div class="pg-icon-ring pg-ring-2"></div>
+          <span class="pg-icon">🔐</span>
+        </div>
+
+        <!-- Textos -->
+        <h1 class="pg-title">ACESSO EXCLUSIVO </h1>
+        <p class="pg-subtitle">Este espaço foi criado com amor.<br>Digite o código para entrar. ❤️</p>
+
+        <!-- Campos de código (PIN visual) -->
+        <div class="pg-pin-wrap" id="pg-pin-wrap">
+          <span class="pg-pin-dot" data-idx="0"></span>
+          <span class="pg-pin-dot" data-idx="1"></span>
+          <span class="pg-pin-dot" data-idx="2"></span>
+          <span class="pg-pin-dot" data-idx="3"></span>
+          <span class="pg-pin-dot" data-idx="4"></span>
+          <span class="pg-pin-dot" data-idx="5"></span>
+        </div>
+
+        <!-- Mensagem de erro / bloqueio -->
+        <div class="pg-message" id="pg-message"></div>
+
+        <!-- Tentativas restantes -->
+        <div class="pg-attempts" id="pg-attempts"></div>
+      </div>
+
+      <!-- Coluna da Direita (Teclado Numérico) -->
+      <div class="pg-keypad-side">
+        <!-- Input oculto real -->
+        <input id="pg-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder=""
+          aria-label="Código de acesso" />
+
+        <!-- Teclado numérico -->
+        <div class="pg-keypad" id="pg-keypad">
+          <button class="pg-key" data-val="1">1</button>
+          <button class="pg-key" data-val="2">2</button>
+          <button class="pg-key" data-val="3">3</button>
+          <button class="pg-key" data-val="4">4</button>
+          <button class="pg-key" data-val="5">5</button>
+          <button class="pg-key" data-val="6">6</button>
+          <button class="pg-key" data-val="7">7</button>
+          <button class="pg-key" data-val="8">8</button>
+          <button class="pg-key" data-val="9">9</button>
+          <button class="pg-key pg-key-clear" id="pg-key-clear">⌫</button>
+          <button class="pg-key" data-val="0">0</button>
+          <button class="pg-key pg-key-enter" id="pg-key-enter">✓</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Corações flutuantes da tela de senha -->
+    <div class="pg-hearts" id="pg-hearts"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+     CURSOR PERSONALIZADO
+═══════════════════════════════════════ -->
+  <div id="cursor-dot"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- ═══════════════════════════════════════
+     CANVAS DE PARTÍCULAS (FUNDO GLOBAL)
+═══════════════════════════════════════ -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- ═══════════════════════════════════════
+     PLAYER DE MÚSICA FIXO
+═══════════════════════════════════════ -->
+  <div id="music-player">
+    <div class="player-inner">
+      <div class="player-info">
+        <!-- 🎵 TROQUE O NOME DA MÚSICA AQUI -->
+        <span class="player-title">Lisboa</span>
+        <span class="player-artist">ANAVITÓRIA & Lenine</span>
+      </div>
+      <div class="player-controls">
+        <button id="btn-play" aria-label="Play/Pause">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z" />
+          </svg>
+        </button>
+      </div>
+      <div class="player-progress-wrap">
+        <div class="player-progress-bar">
+          <div id="player-fill"></div>
+        </div>
+      </div>
+      <div class="player-wave">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+    <!-- 🎵 Coloque o arquivo de música como "lisboa.m4a" ou "musica.mp3" na mesma pasta -->
+    <audio id="audio-player" loop>
+      <source src="lisboa.m4a" type="audio/mp4">
+      <source src="lisboa.mp3" type="audio/mpeg">
+      <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+     SEÇÃO 1 — TELA DE ABERTURA (INTRO)
+═══════════════════════════════════════ -->
+  <section id="intro" class="section-full">
+    <div class="intro-bg-glow"></div>
+    <div class="intro-stars" id="intro-stars"></div>
+
+    <!-- Loading cinematográfico -->
+    <div id="loading-screen">
+      <div class="loading-logo">❤</div>
+      <div class="loading-bar-wrap">
+        <div class="loading-bar" id="loading-bar"></div>
+      </div>
+      <p class="loading-text">Preparando algo especial…</p>
+    </div>
+
+    <!-- Conteúdo principal da intro (aparece após o loading) -->
+    <div id="intro-content" class="intro-content hidden">
+      <div class="intro-tagline">Uma história que vale o universo inteiro</div>
+      <!-- 🔤 TROQUE A FRASE CENTRAL AQUI -->
+      <h1 class="intro-headline">
+        Em bilhões de pessoas no mundo…<br>
+        <em>eu encontrei você</em> <span class="heart-pulse">❤️</span>
+      </h1>
+      <p class="intro-sub">
+        <!-- 🔤 TROQUE O NOME DELA AQUI -->
+        Para <strong>você</strong>, com todo meu amor.
+      </p>
+      <button id="btn-start" class="btn-primary">
+        <span>Começar nossa história</span>
+        <div class="btn-glow"></div>
+      </button>
+    </div>
+
+    <!-- Corações flutuantes da intro -->
+    <div class="hearts-container" id="intro-hearts"></div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+     SEÇÃO 2 — NOSSO UNIVERSO (GALÁXIA)
+═══════════════════════════════════════ -->
+  <section id="universe" class="section-full hidden-section">
+    <div class="section-header">
+      <div class="section-eyebrow">Capítulo I</div>
+      <h2 class="section-title">Nosso Universo</h2>
+      <p class="section-desc">Cada planeta guarda um pedaço da nossa história. Clique em cada planeta para descobrir o
+        que você significa para mim.</p>
+    </div>
+
+    <div class="galaxy-container" id="galaxy">
+      <!-- Órbitas decorativas -->
+      <div class="orbit orbit-1"></div>
+      <div class="orbit orbit-2"></div>
+      <div class="orbit orbit-3"></div>
+
+      <!-- Sol central -->
+      <div class="sun" id="galaxy-sun">
+        <div class="sun-glow"></div>
+        <span>Nós ❤️</span>
+      </div>
+
+      <!-- Planetas — dados configurados no script.js -->
+      <div class="planet" id="planet-1" data-planet="1">
+        <div class="planet-body"></div>
+        <span class="planet-label">Mercúrio ☿️</span>
+      </div>
+      <div class="planet" id="planet-2" data-planet="2">
+        <div class="planet-body"></div>
+        <span class="planet-label">Vênus 💛</span>
+      </div>
+      <div class="planet" id="planet-3" data-planet="3">
+        <div class="planet-body"></div>
+        <span class="planet-label">Terra 🌍</span>
+      </div>
+      <div class="planet" id="planet-4" data-planet="4">
+        <div class="planet-body"></div>
+        <span class="planet-label">Marte 🔴</span>
+      </div>
+      <div class="planet" id="planet-5" data-planet="5">
+        <div class="planet-body"></div>
+        <span class="planet-label">Júpiter 🟠</span>
+      </div>
+      <div class="planet" id="planet-6" data-planet="6">
+        <div class="planet-body"></div>
+        <span class="planet-label">Saturno 🪐</span>
+      </div>
+      <div class="planet" id="planet-7" data-planet="7">
+        <div class="planet-body"></div>
+        <span class="planet-label">Urano 🔵</span>
+      </div>
+      <div class="planet" id="planet-8" data-planet="8">
+        <div class="planet-body"></div>
+        <span class="planet-label">Netuno 💙</span>
+      </div>
+    </div>
+
+    <!-- Modal do planeta -->
+    <div id="planet-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card glass">
+        <button class="modal-close" id="modal-close">✕</button>
+        <div class="modal-icon" id="modal-icon"></div>
+        <h3 class="modal-title" id="modal-title"></h3>
+        <!-- 🖼 AQUI APARECEM AS FOTOS DO PLANETA (configurar em script.js) -->
+        <div class="modal-photos" id="modal-photos"></div>
+        <p class="modal-text" id="modal-text"></p>
+      </div>
+    </div>
+
+    <!-- Modal do Sol (Todos os Planetas Juntos) -->
+    <div id="sun-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card glass sun-modal-card">
+        <button class="modal-close" id="sun-modal-close">✕</button>
+
+        <div class="sun-modal-eyebrow">NOSSO UNIVERSO DE AMOR</div>
+        <h3 class="modal-title sun-modal-title">Você é o meu sistema solar inteiro ❤️</h3>
+
+        <!-- Lista com todos os planetas -->
+        <div id="sun-planets-list">
+          <!-- Será preenchido dinamicamente pelo JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+     SEÇÃO 3 — MURAL DE MEMÓRIAS
+═══════════════════════════════════════ -->
+  <section id="memories" class="section-full hidden-section">
+    <div class="section-header">
+      <div class="section-eyebrow">Capítulo II</div>
+      <h2 class="section-title">Mural de Memórias</h2>
+      <p class="section-desc">Cada foto, uma história que nosso coração nunca vai esquecer.</p>
+    </div>
+
+    <div class="polaroid-grid" id="polaroid-grid">
+      <!-- 🖼 TROQUE AS FOTOS: edite o array PHOTOS em script.js -->
+      <!-- Os polaroids são gerados dinamicamente pelo JS -->
+    </div>
+
+    <!-- Seção de Carrossel de Fotos Adicionais -->
+    <div class="carousel-section-title">NÓS, DO NOSSO JEITINHO ✨</div>
+    <p class="carousel-section-desc">Clique nas setas para navegar</p>
+
+    <div class="carousel-container">
+      <button class="carousel-btn prev-btn" id="carousel-prev">❮</button>
+      <div class="carousel-viewport">
+        <div class="carousel-track" id="carousel-track">
+          <!-- Slides gerados dinamicamente pelo JS -->
+        </div>
+      </div>
+      <button class="carousel-btn next-btn" id="carousel-next">❯</button>
+    </div>
+
+    <!-- Lightbox elegante -->
+    <div id="lightbox" class="lightbox hidden">
+      <div class="lightbox-backdrop" id="lightbox-close"></div>
+      <div class="lightbox-content">
+        <img id="lightbox-img" src="" alt="memória" />
+        <p id="lightbox-caption"></p>
+        <button class="lightbox-btn" id="lightbox-close-btn">Fechar ✕</button>
+      </div>
+    </div>
+
+    <!-- Modal de Desbloqueio de Memória -->
+    <div id="memory-lock-modal" class="modal hidden">
+      <div class="modal-backdrop"></div>
+      <div class="modal-card glass memory-lock-card">
+        <button class="modal-close" id="memory-lock-close">✕</button>
+        <div class="modal-icon memory-lock-icon">🔒</div>
+        <h3 class="modal-title memory-lock-title">Desbloquear Memória</h3>
+        <p class="memory-lock-subtitle">Responda à pergunta para revelar a foto</p>
+
+        <div class="lock-modal-body">
+          <p id="memory-question" class="modal-text"></p>
+
+          <div id="memory-input-wrapper">
+            <input type="text" id="memory-answer-input" placeholder="Digite sua resposta..." />
+          </div>
+
+          <!-- Opções de múltipla escolha para a pergunta do sonho -->
+          <div id="memory-options-container" class="hidden">
+            <!-- Gerado dinamicamente -->
+          </div>
+
+          <div id="memory-error-msg" class="hidden">Resposta incorreta, tente de novo! ❤️</div>
+
+          <button id="btn-unlock-memory" class="btn-primary memory-unlock-btn">
+            <span>Desbloquear</span>
+            <div class="btn-glow"></div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+     SEÇÃO 4 — ESTATÍSTICAS DO CASAL
+═══════════════════════════════════════ -->
+  <section id="stats" class="section-full hidden-section">
+    <div class="section-header">
+      <div class="section-eyebrow">Capítulo III</div>
+      <h2 class="section-title">Nossa Estatística</h2>
+      <p class="section-desc">Números que nenhuma calculadora consegue explicar.</p>
+    </div>
+
+    <div class="stats-grid">
+
+      <!-- Contador de dias juntos (calculado automaticamente) -->
+      <div class="stat-card glass counter-card">
+        <div class="stat-emoji">📅</div>
+        <div class="stat-number" id="counter-days">0</div>
+        <div class="stat-label">dias juntos</div>
+        <!-- 📅 TROQUE A DATA DE INÍCIO DO RELACIONAMENTO AQUI (no script.js: RELATIONSHIP_START) -->
+      </div>
+
+      <div class="stat-card glass bar-card" data-value="100" data-label="Eu te amo ditos">
+        <div class="stat-emoji">💬</div>
+        <div class="stat-number">∞</div>
+        <div class="stat-label">vezes que disse "eu te amo"</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar" data-target="100%"><span>∞</span></div>
+        </div>
+      </div>
+
+      <div class="stat-card glass bar-card" data-value="12" data-label="Brigas por besteira">
+        <div class="stat-emoji">😤</div>
+        <div class="stat-number counter-anim" data-target="12">0</div>
+        <div class="stat-label">brigas por besteira</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar" data-target="12%"><span>só 12x</span></div>
+        </div>
+      </div>
+
+      <div class="stat-card glass bar-card" data-value="10350" data-label="Comidas roubadas">
+        <div class="stat-emoji">🍣</div>
+        <div class="stat-number counter-anim" data-target="10350">0</div>
+        <div class="stat-label">vezes que você quis comer sushi</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar" data-target="100%"><span>10.350x 😂</span></div>
+        </div>
+      </div>
+
+      <div class="stat-card glass bar-card featured" data-value="100" data-label="Quanto penso em você">
+        <div class="stat-emoji">💭</div>
+        <div class="stat-number">1.000.000%</div>
+        <div class="stat-label">quanto eu penso em você por dia</div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar glow-bar" data-target="100%"><span>always</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+     SEÇÃO 5 — QUIZ INTERATIVO
+═══════════════════════════════════════ -->
+  <section id="quiz" class="section-full hidden-section">
+    <div class="section-header">
+      <div class="section-eyebrow">Capítulo IV</div>
+      <h2 class="section-title">Cupons de Amor</h2>
+      <p class="section-desc">Clique para revelar e resgatar um cupom especial. Escolha com carinho! 🎫</p>
+      <button id="btn-reset-coupons" class="btn-reset-coupons">Resetar Cupons</button>
+    </div>
+
+    <div class="coupons-grid">
+      <!-- Cupom 1 -->
+      <div class="coupon-card glass locked" id="coupon-1">
+        <div class="coupon-content">
+          <div class="coupon-badge">VALE 1 PRÊMIO</div>
+          <div class="coupon-emoji">🍣</div>
+          <h4 class="coupon-name">Rodízio de Sushi</h4>
+        </div>
+        <div class="coupon-overlay">
+          <div class="coupon-seal">❤</div>
+          <span class="coupon-action-text">Resgatar Cupom</span>
+        </div>
+      </div>
+
+      <!-- Cupom 2 -->
+      <div class="coupon-card glass locked" id="coupon-2">
+        <div class="coupon-content">
+          <div class="coupon-badge">VALE 1 PRÊMIO</div>
+          <div class="coupon-emoji">💆</div>
+          <h4 class="coupon-name">Massagem Completa</h4>
+        </div>
+        <div class="coupon-overlay">
+          <div class="coupon-seal">❤</div>
+          <span class="coupon-action-text">Resgatar Cupom</span>
+        </div>
+      </div>
+
+      <!-- Cupom 3 -->
+      <div class="coupon-card glass locked" id="coupon-3">
+        <div class="coupon-content">
+          <div class="coupon-badge">VALE 1 PRÊMIO</div>
+          <div class="coupon-emoji">😴</div>
+          <h4 class="coupon-name">Coceira no braço vendo série</h4>
+        </div>
+        <div class="coupon-overlay">
+          <div class="coupon-seal">❤</div>
+          <span class="coupon-action-text">Resgatar Cupom</span>
+        </div>
+      </div>
+
+      <!-- Cupom 4 -->
+      <div class="coupon-card glass locked" id="coupon-4">
+        <div class="coupon-content">
+          <div class="coupon-badge">VALE 1 PRÊMIO</div>
+          <div class="coupon-emoji">🛍️</div>
+          <h4 class="coupon-name">Perfume a sua escolha</h4>
+        </div>
+        <div class="coupon-overlay">
+          <div class="coupon-seal">❤</div>
+          <span class="coupon-action-text">Resgatar Cupom</span>
+        </div>
+      </div>
+
+      <!-- Cupom 5 -->
+      <div class="coupon-card glass locked" id="coupon-5">
+        <div class="coupon-content">
+          <div class="coupon-badge">VALE 1 PRÊMIO</div>
+          <div class="coupon-emoji">⚽</div>
+          <h4 class="coupon-name">Jogo do Juventude comigo</h4>
+        </div>
+        <div class="coupon-overlay">
+          <div class="coupon-seal">❤</div>
+          <span class="coupon-action-text">Resgatar Cupom</span>
+        </div>
+      </div>
+
+      <!-- Cupom 6 -->
+      <div class="coupon-card glass locked" id="coupon-6">
+        <div class="coupon-content">
+          <div class="coupon-badge">VALE 1 PRÊMIO</div>
+          <div class="coupon-emoji">💋</div>
+          <h4 class="coupon-name">100 Beijos</h4>
+        </div>
+        <div class="coupon-overlay">
+          <div class="coupon-seal">❤</div>
+          <span class="coupon-action-text">Resgatar Cupom</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+     SEÇÃO 6 — CARTA DIGITAL
+═══════════════════════════════════════ -->
+  <section id="letter" class="section-full hidden-section">
+    <div class="section-header">
+      <div class="section-eyebrow">Capítulo V</div>
+      <h2 class="section-title">Uma Carta Para Você</h2>
+      <p class="section-desc">Direto do meu coração para o seu.</p>
+    </div>
+
+    <div class="envelope-wrapper" id="envelope-wrapper">
+      <!-- Envelope fechado -->
+      <div class="envelope" id="envelope">
+        <div class="envelope-body">
+          <div class="envelope-flap" id="envelope-flap"></div>
+          <div class="envelope-seal" id="envelope-seal">❤</div>
+          <div class="envelope-bottom"></div>
+          <div class="envelope-side-l"></div>
+          <div class="envelope-side-r"></div>
+        </div>
+        <button class="btn-primary envelope-btn" id="btn-open-letter">Abrir carta ✉️</button>
+      </div>
+
+      <!-- Carta aberta -->
+      <div class="letter-paper glass hidden" id="letter-paper">
+        <div class="letter-header">
+          <span class="letter-date" id="letter-date"></span>
+          <div class="letter-rose">🌹</div>
+        </div>
+        <!-- 🔤 TROQUE O TEXTO DA CARTA EM script.js (variável LETTER_TEXT) -->
+        <div class="letter-body" id="letter-body"></div>
+        <div class="letter-signature">
+          Com todo meu amor, <em id="letter-from">Seu amor ❤️</em>
+          <!-- 🔤 TROQUE O SEU NOME EM script.js (variável YOUR_NAME) -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+     SEÇÃO 7 — FINAL ÉPICO
+═══════════════════════════════════════ -->
+  <section id="finale" class="section-full hidden-section">
+    <div class="section-header">
+      <div class="section-eyebrow">Fim e Começo</div>
+      <h2 class="section-title">Chegamos até aqui 💫</h2>
+      <p class="section-desc">Mas tem uma coisa que você não deveria fazer…</p>
+    </div>
+
+    <div class="finale-center">
+      <button id="btn-finale" class="btn-danger">
+        <span>⚠️ Nunca aperte aqui</span>
+        <div class="btn-glow red"></div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+     OVERLAY DO FINALE ÉPICO
+═══════════════════════════════════════ -->
+  <div id="finale-overlay" class="finale-overlay hidden">
+    <canvas id="fireworks-canvas"></canvas>
+    <div id="hearts-rain" class="hearts-rain"></div>
+    <div class="finale-message" id="finale-message">
+      <div class="finale-msg-inner">
+        <!-- 🔤 TROQUE A MENSAGEM FINAL AQUI -->
+        <h1 class="finale-headline">Você é a melhor<br>coisa que já aconteceu<br>na minha vida</h1>
+        <div class="finale-heart">❤️</div>
+        <p class="finale-sub">Para sempre e além das estrelas.</p>
+        <button class="btn-primary" id="btn-back-from-finale">Voltar ao início 🌟</button>
+      </div>
+    </div>
+    <!-- Céu estrelado animado -->
+    <div id="starry-sky" class="starry-sky"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+     NAVEGAÇÃO LATERAL (pontos de seção)
+═══════════════════════════════════════ -->
+  <nav id="side-nav">
+    <ul>
+      <li><a href="#intro" data-label="Início" class="nav-dot active"></a></li>
+      <li><a href="#universe" data-label="Universo" class="nav-dot"></a></li>
+      <li><a href="#memories" data-label="Memórias" class="nav-dot"></a></li>
+      <li><a href="#stats" data-label="Estatísticas" class="nav-dot"></a></li>
+      <li><a href="#quiz" data-label="Cupons" class="nav-dot"></a></li>
+      <li><a href="#letter" data-label="Carta" class="nav-dot"></a></li>
+      <li><a href="#finale" data-label="Final" class="nav-dot"></a></li>
+    </ul>
+  </nav>
+
+  <!-- ═══════════════════════════════════════
+     EASTER EGG — overlay de reação
+═══════════════════════════════════════ -->
+  <div id="easter-egg-overlay" class="easter-overlay hidden">
+    <div class="easter-content">
+      <div class="easter-emoji" id="easter-emoji">❤️</div>
+      <p class="easter-msg" id="easter-msg"></p>
+      <button class="btn-primary" id="btn-close-easter">Fechar</button>
+    </div>
+  </div>
+
+  <script src="script.js?v=21"></script>
+</body>
+
+</html>
